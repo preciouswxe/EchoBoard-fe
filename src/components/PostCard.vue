@@ -1,5 +1,5 @@
 <template>
-  <li class="post-card">
+  <div class="post-card">
 
     <!-- 投票区已暂时停用
     <div class="vote-panel">
@@ -28,6 +28,15 @@
         </div>
       </div>
 
+      <!-- 列表只显示首图 / 视频封面，视频点进详情才播放 -->
+      <div class="media" v-if="mediaList.length">
+        <img v-if="mediaList[0].type === 'video' && mediaList[0].poster" :src="mediaList[0].poster" class="media-img" alt="视频封面" />
+        <div v-else-if="mediaList[0].type === 'video'" class="media-img media-video-placeholder">
+          <i class="iconfont icon-video"></i>
+        </div>
+        <img v-else :src="mediaList[0].url" class="media-img" alt="" />
+      </div>
+
       <div class="memo">
         {{ post.content }}
       </div>
@@ -51,15 +60,17 @@
       </div>
 
     </div>
-  </li>
+  </div>
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { ChatDotRound, Star } from '@element-plus/icons-vue'
 import heartEmpty from '@/assets/icons/heart.svg'
 import heartFilled from '@/assets/icons/heart-red.svg'
 import collectEmpty from '@/assets/icons/collect.svg'
 import collectFilled from '@/assets/icons/collectFilled.svg'
+import { parseMedia } from '@/utils/media'
 
 const props = defineProps({
   post: {
@@ -67,6 +78,8 @@ const props = defineProps({
     required: true
   }
 })
+
+const mediaList = computed(() => parseMedia(props.post.media))
 
 /*
   vote 逻辑已停用
@@ -102,10 +115,9 @@ const formatDate = (dateStr) => {
 
 <style scoped lang="less">
 .post-card {
-  list-style: none;
-  display: inline-block;
+  display: block;
   width: 100%;
-  break-inside: avoid;
+  box-sizing: border-box;
   border: 1px solid #ccc;
   border-radius: 6px;
   margin-bottom: 12px;
@@ -148,6 +160,23 @@ const formatDate = (dateStr) => {
       flex-shrink: 0;       // 话题不被压缩
       margin-bottom: 0;     // 去掉之前的 margin-bottom
     }
+    .media-img {
+      width: 100%;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+    }
+
+    .media-video-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a1b;
+      color: #fff;
+      font-size: 34px;
+    }
+
     .memo {
       font-size: 14px;
       color: #555;

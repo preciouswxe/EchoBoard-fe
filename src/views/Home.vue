@@ -7,16 +7,19 @@
         </div>
       </div>
 
-      <ul class="c-l-list">
-        <PostCard
-            v-for="post in postList"
-            :key="post.id"
-            :post="post"
-            @detail="goDetail"
-            @like="like"
-            @collect="collect"
-        />
-      </ul>
+      <div class="c-l-list">
+        <!-- 按索引轮询分到 4 列：前 4 篇排在第一行，符合阅读顺序，且图片加载不重排 -->
+        <div v-for="(col, ci) in columns" :key="ci" class="c-l-col">
+          <PostCard
+              v-for="post in col"
+              :key="post.id"
+              :post="post"
+              @detail="goDetail"
+              @like="like"
+              @collect="collect"
+          />
+        </div>
+      </div>
 
       <div v-if="loading" class="load-tip">加载中...</div>
       <div v-if="!hasMore && postList.length > 0" class="load-tip">没有更多了</div>
@@ -32,7 +35,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import PostCard from '@/components/PostCard.vue'
 import PostModal from '@/components/PostModal.vue'
@@ -48,6 +51,16 @@ const cursor = ref('')
 const postList = ref([])
 const loading = ref(false)
 const hasMore = ref(true)
+
+// 4 列轮询分桶：postList[i] 进第 i%4 列，保证前 4 篇在第一行
+const COL_COUNT = 4
+const columns = computed(() => {
+  const cols = Array.from({ length: COL_COUNT }, () => [])
+  postList.value.forEach((post, i) => {
+    cols[i % COL_COUNT].push(post)
+  })
+  return cols
+})
 
 const goDetail = async (id) => {
   await getPostDetail(id)
@@ -305,8 +318,17 @@ const closeModal = () => {
     }
 
     .c-l-list {
-      column-count: 4;
-      column-gap: 20px;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .c-l-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .load-tip {

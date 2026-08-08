@@ -42,27 +42,27 @@
             <textarea
                 class="post-content-t"
                 v-model="content"
-                maxlength="1000"
+                maxlength="3000"
                 placeholder="在此输入内容..."
             ></textarea>
-            <div class="content-count">{{ content.length }}/1000</div>
+            <div class="content-count">{{ content.length }}/3000</div>
           </div>
 
-          <!-- 图文：只允许图片，最多9张 -->
+          <!-- 图文：只允许图片，最多6张 -->
           <div class="post-media-con" v-else-if="postType === 'image'">
             <div class="media-upload-area" @click="triggerImageUpload" @dragover.prevent @drop.prevent="handleImageDrop">
               <input type="file" ref="imageInput" accept="image/*" multiple @change="handleImageChange" style="display:none" />
               <div v-if="imageFiles.length === 0" class="upload-placeholder">
                 <i class="iconfont icon-image" style="font-size:32px;color:#ccc"></i>
                 <p>点击或拖拽上传图片</p>
-                <span>支持 jpg、png、gif 等格式，最多9张</span>
+                <span>支持 jpg、png、gif 等格式，最多6张</span>
               </div>
               <div v-else class="media-preview-list">
                 <div v-for="(file, idx) in imageFiles" :key="idx" class="media-preview-item">
                   <img :src="file.url" />
                   <button class="remove-btn" @click.stop="removeImageFile(idx)">✕</button>
                 </div>
-                <div class="add-more" @click.stop="triggerImageUpload" v-if="imageFiles.length < 9">
+                <div class="add-more" @click.stop="triggerImageUpload" v-if="imageFiles.length < 6">
                   <span>+</span>
                 </div>
               </div>
@@ -70,10 +70,10 @@
             <textarea
                 class="post-content-t media-caption"
                 v-model="content"
-                maxlength="500"
+                maxlength="1000"
                 placeholder="在此输入内容..."
             ></textarea>
-            <div class="content-count">{{ content.length }}/500</div>
+            <div class="content-count">{{ content.length }}/1000</div>
           </div>
 
           <!-- 视频：只允许一个视频，只配标题 -->
@@ -125,26 +125,91 @@ export default {
     };
   },
   methods: {
-    submit() {
-      this.$axios({
-        method: "post",
-        url: "/post",
-        data: JSON.stringify({
-          title: this.title,
-          content: this.content,
-          community_id: this.selectCommunity.id
-        })
-      })
-          .then(response => {
-            if (response.code == 1000) {
-              this.$router.push("/");
-            } else {
-              console.log(response.msg);
-            }
+    async submit() {
+      try {
+        // 先把图片/视频传到 OSS，拿到 URL
+        const media = await this.uploadMedia();
+        const res = await this.$axios({
+          method: "post",
+          url: "/post",
+          data: JSON.stringify({
+            title: this.title,
+            content: this.content,
+            community_id: this.selectCommunity.id,
+            media: media.length ? JSON.stringify(media) : ""
           })
-          .catch(error => {
-            console.log(error);
-          });
+        });
+        if (res.code == 1000) {
+          this.$router.push("/");
+        } else {
+          console.log(res.msg);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    },
+
+    // 上传单个文件到后端 /upload，后端转存 OSS
+    uploadFile(file) {
+      const fd = new FormData();
+      fd.append("file", file);
+      return this.$axios({ method: "post", url: "/upload", data: fd });
+    },
+
+    // 按帖子类型上传媒体，返回 [{type,url,poster}]
+    async uploadMedia() {
+      const media = [];
+      if (this.postType === "image") {
+        for (const f of this.imageFiles) {
+          const res = await this.uploadFile(f.file);
+          if (res.code === 1000) media.push({ type: "image", url: res.data.url });
+        }
+      } else if (this.postType === "video" && this.videoFile) {
+        // 视频先抓首帧当封面，视频和封面一起传
+        const poster = await this.captureVideoPoster(this.videoFile.file);
+        const [vRes, pRes] = await Promise.all([
+          this.uploadFile(this.videoFile.file),
+          this.uploadFile(poster)
+        ]);
+        if (vRes.code === 1000 && pRes.code === 1000) {
+          media.push({ type: "video", url: vRes.data.url, poster: pRes.data.url });
+        }
+      }
+      return media;
+    },
+
+    // 用 canvas 抓视频首帧，生成封面图文件
+    captureVideoPoster(file) {
+      return new Promise((resolve, reject) => {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = URL.createObjectURL(file);
+        video.onloadeddata = () => {
+          video.currentTime = Math.min(0.1, video.duration || 0.1);
+        };
+        video.onseeked = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0);
+            canvas.toBlob((blob) => {
+              URL.revokeObjectURL(video.src);
+              if (blob) resolve(new File([blob], "poster.jpg", { type: "image/jpeg" }));
+              else reject(new Error("generate poster failed"));
+            }, "image/jpeg", 0.8);
+          } catch (e) {
+            URL.revokeObjectURL(video.src);
+            reject(e);
+          }
+        };
+        video.onerror = () => {
+          URL.revokeObjectURL(video.src);
+          reject(new Error("video load failed"));
+        };
+      });
     },
     cancel() {
       this.$router.push("/");
@@ -180,7 +245,7 @@ export default {
     handleImageChange(e) {
       const files = Array.from(e.target.files);
       files.forEach(file => {
-        if (this.imageFiles.length < 9) {
+        if (this.imageFiles.length < 6) {
           this.imageFiles.push({ file, url: URL.createObjectURL(file) });
         }
       });
@@ -188,7 +253,7 @@ export default {
     handleImageDrop(e) {
       const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
       files.forEach(file => {
-        if (this.imageFiles.length < 9) {
+        if (this.imageFiles.length < 6) {
           this.imageFiles.push({ file, url: URL.createObjectURL(file) });
         }
       });
@@ -506,7 +571,7 @@ export default {
             box-sizing: border-box;
             display: block;
             width: 100%;
-            min-height: 100px;
+            min-height: 240px;
             padding: 12px;
             border: 1px solid #edeff1;
             border-radius: 4px;
