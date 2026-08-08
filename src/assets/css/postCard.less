@@ -1,0 +1,83 @@
+.c-l-item {
+    list-style: none;
+    border-radius: 4px;
+    padding-left: 40px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+    background-color: rgba(255, 255, 255, 0.8);
+    color: #878a8c;
+    position: relative;
+
+    &:hover {
+        border-color: #898989;
+    }
+
+    .post {
+        align-items: center;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        left: 0;
+        padding: 8px 4px 8px 0;
+        position: absolute;
+        top: 0;
+        width: 40px;
+        border-left: 4px solid transparent;
+        background: #f8f9fa;
+
+        .text {
+            color: #1a1a1b;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 16px;
+            pointer-events: none;
+            word-break: normal;
+            margin: 5px;
+        }
+    }
+
+    .l-container {
+        padding: 15px;
+
+        .con-title {
+            color: #000000;
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 22px;
+            word-break: break-word;
+        }
+
+        .con-memo {
+            margin-top: 10px;
+            margin-bottom: 10px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .user-btn {
+            font-size: 14px;
+            display: flex;
+            color: #888;
+
+            .btn-item {
+                display: flex;
+                align-items: center;
+                margin-right: 10px;
+                gap: 4px;
+
+                .btn-icon {
+                    width: 16px;
+                    height: 16px;
+                    vertical-align: middle;
+                }
+            }
+        }
+    }
+}
