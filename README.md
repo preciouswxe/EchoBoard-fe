@@ -5,7 +5,7 @@
 实现高性能读写与全文搜索、相关推荐能力。
 本项目旨在降低学习技术的知识获取门槛，让学技术变得"上瘾"。
 
-![EchoBoard项目演示动画gif](src/assets/markdown/EchoBoard_show0304.gif)
+<video src="https://github.com/user-attachments/assets/4a01883d-acc7-4bec-84b3-cb27b6c18cb1" controls></video>
 
 ## 技术栈
 
