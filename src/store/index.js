@@ -1,7 +1,8 @@
 import { createStore } from 'vuex'
 
 const defaultLoginResult = {
-  token: null,
+  access_token: null,
+  refresh_token: null,
   user_id: null,
   user_name: null,
 }
@@ -45,6 +46,6 @@ export default createStore({
         state.loginResult.user_name || state.loginResult.username,
 
     accessToken: state =>
-        state.loginResult.token || state.loginResult.accessToken,
+        state.loginResult.access_token || state.loginResult.token || state.loginResult.accessToken,
   }
 })

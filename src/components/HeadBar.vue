@@ -60,7 +60,13 @@ export default {
     goSignUp() {
       this.$router.push({ name: "SignUp" });
     },
-    goLogout(){
+    async goLogout(){
+      try {
+        // 通知后端撤销 Redis 中的登录令牌（尽力而为，失败也照常本地登出）
+        await this.$axios.post("/logout");
+      } catch (e) {
+        // 令牌撤销失败/已失效，忽略
+      }
       this.$store.commit("logout");
       ElMessage.info("退出登录。")
       this.$router.push({ name: "Login" });

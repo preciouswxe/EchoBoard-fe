@@ -1,5 +1,7 @@
 # EchoBoard 前端
 
+> 后端仓库：[EchoBoard](https://github.com/preciouswxe/EchoBoard)
+
 产品需求模拟：
 一个面向开发者的轻量级技术分享平台，采用"小红书"式内容流与互动设计，
 实现高性能读写与全文搜索、相关推荐能力。

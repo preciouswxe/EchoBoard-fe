@@ -141,7 +141,7 @@ let impressionTimer = null
 const hasToken = () => {
   try {
     const loginResult = JSON.parse(localStorage.getItem('loginResult'))
-    return !!(loginResult && loginResult.token)
+    return !!(loginResult && (loginResult.access_token || loginResult.token))
   } catch {
     return false
   }
