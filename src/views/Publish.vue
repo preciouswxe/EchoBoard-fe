@@ -1,103 +1,101 @@
 <template>
-  <div class="content">
-    <div class="left">
-      <div class="post-type">
-        <input type="text" class="post-type-value" placeholder="选择一个话题" v-model="selectCommunity.name" @click="showCommunity()"/>
-        <ul class="post-type-options" v-show="showCommunityList">
-          <li class="post-type-cell"
-              v-for="(community, index) in communityList"
-              :key="community.id"
-              @click="selected(index)"
-          >
-            {{community.name}}
-          </li>
-        </ul>
-        <i class="p-icon"></i>
-      </div>
-      <div class="post-content">
-        <ul class="cat">
-          <li class="cat-item" :class="{ active: postType === 'text' }" @click="postType = 'text'">
-            <i class="iconfont icon-edit"></i>纯文字
-          </li>
-          <li class="cat-item" :class="{ active: postType === 'image' }" @click="postType = 'image'">
-            <i class="iconfont icon-image"></i>图文
-          </li>
-          <li class="cat-item" :class="{ active: postType === 'video' }" @click="postType = 'video'">
-            <img :src="postType === 'video' ? videoIconActive : videoIcon" class="icon-video-img" alt="video"/>视频
-          </li>
-        </ul>
-        <div class="post-sub-container">
-          <div class="post-sub-header">
-            <textarea
-                class="post-title"
-                v-model="title"
-                maxlength="30"
-                placeholder="输入标题"
-            ></textarea>
-            <span class="textarea-num">{{ title.length }}/30</span>
-          </div>
+  <div class="publish-page">
+    <div class="publish-card">
+      <div class="card-top">
+        <h1 class="card-title">发布笔记</h1>
 
-          <!-- 纯文字 -->
-          <div class="post-text-con" v-if="postType === 'text'">
-            <textarea
-                class="post-content-t"
-                v-model="content"
-                maxlength="3000"
-                placeholder="在此输入内容..."
-            ></textarea>
-            <div class="content-count">{{ content.length }}/3000</div>
-          </div>
-
-          <!-- 图文：只允许图片，最多6张 -->
-          <div class="post-media-con" v-else-if="postType === 'image'">
-            <div class="media-upload-area" @click="triggerImageUpload" @dragover.prevent @drop.prevent="handleImageDrop">
-              <input type="file" ref="imageInput" accept="image/*" multiple @change="handleImageChange" style="display:none" />
-              <div v-if="imageFiles.length === 0" class="upload-placeholder">
-                <i class="iconfont icon-image" style="font-size:32px;color:#ccc"></i>
-                <p>点击或拖拽上传图片</p>
-                <span>支持 jpg、png、gif 等格式，最多6张</span>
-              </div>
-              <div v-else class="media-preview-list">
-                <div v-for="(file, idx) in imageFiles" :key="idx" class="media-preview-item">
-                  <img :src="file.url" />
-                  <button class="remove-btn" @click.stop="removeImageFile(idx)">✕</button>
-                </div>
-                <div class="add-more" @click.stop="triggerImageUpload" v-if="imageFiles.length < 6">
-                  <span>+</span>
-                </div>
-              </div>
-            </div>
-            <textarea
-                class="post-content-t media-caption"
-                v-model="content"
-                maxlength="1000"
-                placeholder="在此输入内容..."
-            ></textarea>
-            <div class="content-count">{{ content.length }}/1000</div>
-          </div>
-
-          <!-- 视频：只允许一个视频，只配标题 -->
-          <div class="post-video-con" v-else-if="postType === 'video'">
-            <div class="video-upload-area" @click="triggerVideoUpload" @dragover.prevent @drop.prevent="handleVideoDrop">
-              <input type="file" ref="videoInput" accept="video/*" @change="handleVideoChange" style="display:none" />
-              <div v-if="!videoFile" class="upload-placeholder">
-                <i class="iconfont icon-video" style="font-size:32px;color:#ccc"></i>
-                <p>点击或拖拽上传视频</p>
-                <span>支持 mp4 格式</span>
-              </div>
-              <div v-else class="video-preview">
-                <video :src="videoFile.url" controls />
-                <button class="remove-btn" @click.stop="removeVideo">✕</button>
-              </div>
-            </div>
-          </div>
-
+        <div class="type-switch">
+          <button :class="{ active: postType === 'text' }" @click="postType = 'text'">纯文字</button>
+          <button :class="{ active: postType === 'image' }" @click="postType = 'image'">图文</button>
+          <button :class="{ active: postType === 'video' }" @click="postType = 'video'">
+            <img :src="postType === 'video' ? videoIconActive : videoIcon" class="icon-video-img" alt="video" />视频
+          </button>
         </div>
-        <div class="post-footer">
-          <div class="btns">
-            <button class="btn cancel-btn" @click="cancel()">取消</button>
-            <button class="btn" @click="submit()">发表</button>
+      </div>
+
+      <div class="community-row">
+        <div class="post-type" ref="typeRef" @click="showCommunity()">
+          <input type="text" class="post-type-value" placeholder="选择一个话题" v-model="selectCommunity.name" />
+          <ul class="post-type-options" v-show="showCommunityList">
+            <li class="post-type-cell"
+                v-for="(community, index) in communityList"
+                :key="community.id"
+                @click.stop="selected(index)"
+            >
+              {{ community.name }}
+            </li>
+          </ul>
+          <i class="p-icon"></i>
+        </div>
+      </div>
+
+      <textarea
+          class="title-input"
+          v-model="title"
+          maxlength="30"
+          placeholder="填写标题会有更多赞哦～"
+      ></textarea>
+
+      <div class="editor">
+        <!-- 纯文字 -->
+        <div class="post-text-con" v-if="postType === 'text'">
+          <textarea
+              class="post-content-t"
+              v-model="content"
+              maxlength="3000"
+              placeholder="分享你的技术见解..."
+          ></textarea>
+        </div>
+
+        <!-- 图文：只允许图片，最多6张 -->
+        <div class="post-media-con" v-else-if="postType === 'image'">
+          <div class="media-upload-area" @click="triggerImageUpload" @dragover.prevent @drop.prevent="handleImageDrop">
+            <input type="file" ref="imageInput" accept="image/*" multiple @change="handleImageChange" style="display:none" />
+            <div v-if="imageFiles.length === 0" class="upload-placeholder">
+              <i class="iconfont icon-image" style="font-size:34px;color:#ccc"></i>
+              <p>点击或拖拽上传图片</p>
+              <span>支持 jpg、png、gif 等格式，最多 6 张</span>
+            </div>
+            <div v-else class="media-preview-list">
+              <div v-for="(file, idx) in imageFiles" :key="idx" class="media-preview-item">
+                <img :src="file.url" />
+                <button class="remove-btn" @click.stop="removeImageFile(idx)">✕</button>
+              </div>
+              <div class="add-more" @click.stop="triggerImageUpload" v-if="imageFiles.length < 6">
+                <span>+</span>
+              </div>
+            </div>
           </div>
+          <textarea
+              class="post-content-t media-caption"
+              v-model="content"
+              maxlength="1000"
+              placeholder="写点正文..."
+          ></textarea>
+        </div>
+
+        <!-- 视频：只允许一个视频，只配标题 -->
+        <div class="post-video-con" v-else-if="postType === 'video'">
+          <div class="video-upload-area" @click="triggerVideoUpload" @dragover.prevent @drop.prevent="handleVideoDrop">
+            <input type="file" ref="videoInput" accept="video/*" @change="handleVideoChange" style="display:none" />
+            <div v-if="!videoFile" class="upload-placeholder">
+              <i class="iconfont icon-video" style="font-size:34px;color:#ccc"></i>
+              <p>点击或拖拽上传视频</p>
+              <span>支持 mp4 格式</span>
+            </div>
+            <div v-else class="video-preview">
+              <video :src="videoFile.url" controls />
+              <button class="remove-btn" @click.stop="removeVideo">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="count">{{ title.length }}/30 · {{ content.length }}/{{ contentMax }}</span>
+        <div class="btns">
+          <button class="btn ghost" @click="cancel()">取消</button>
+          <button class="btn primary" @click="submit()">发布</button>
         </div>
       </div>
     </div>
@@ -123,6 +121,13 @@ export default {
       videoIcon,
       videoIconActive
     };
+  },
+  computed: {
+    contentMax() {
+      if (this.postType === "text") return 3000;
+      if (this.postType === "image") return 1000;
+      return 0;
+    }
   },
   methods: {
     async submit() {
@@ -233,6 +238,11 @@ export default {
     showCommunity() {
       this.showCommunityList = !this.showCommunityList;
     },
+    handleClickOutside(e) {
+      if (this.showCommunityList && this.$refs.typeRef && !this.$refs.typeRef.contains(e.target)) {
+        this.showCommunityList = false;
+      }
+    },
     selected(index) {
       this.selectCommunity = this.communityList[index];
       this.showCommunityList = false;
@@ -286,75 +296,121 @@ export default {
   },
   mounted() {
     this.getCommunityList();
+    document.addEventListener("click", this.handleClickOutside);
+  },
+  beforeUnmount() {
+    document.removeEventListener("click", this.handleClickOutside);
   }
 };
 </script>
 
 <style lang="less" scoped>
-.content {
-  max-width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  margin: 0 auto;
+.publish-page {
+  max-width: 960px;
+  margin: 66px auto 40px;
   padding: 20px 24px;
-  margin-top: 48px;
+  box-sizing: border-box;
 
-  .left {
-    flex-grow: 1;
-    max-width: 900px;
-    word-break: break-word;
-    flex: 1;
-    margin: 32px;
-    padding-bottom: 30px;
-    position: relative;
+  .publish-card {
+    background: #fff;
+    border: 1px solid #edeff1;
+    border-radius: 16px;
+    padding: 0 40px 28px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 20px;
+    border-bottom: 1px solid #f0f0f0;
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1c1c1c;
+    }
+
+    .type-switch {
+      display: flex;
+      background: #f6f7f8;
+      border-radius: 20px;
+      padding: 4px;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 16px;
+        background: none;
+        font-size: 14px;
+        font-weight: 600;
+        color: #878a8c;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &.active {
+          background: #fff;
+          color: #0079d3;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .icon-video-img {
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+  }
+
+  .community-row {
+    padding-top: 20px;
 
     .post-type {
       position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 220px;
+      height: 36px;
+      padding: 0 32px 0 14px;
       box-sizing: border-box;
-      width: 300px;
-      height: 40px;
-      border-radius: 4px;
-      transition: box-shadow 0.2s ease;
       border: 1px solid #edeff1;
-      background-color: #ffffff;
-      padding-left: 10px;
+      border-radius: 18px;
+      background: #fff;
+      cursor: pointer;
 
       .post-type-value {
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 40px;
         width: 100%;
-        vertical-align: middle;
-        color: #1c1c1c;
-        background-color: transparent;
-        cursor: pointer;
         border: none;
         outline: none;
+        background: transparent;
+        font-size: 14px;
+        color: #1c1c1c;
+        cursor: pointer;
       }
 
       .post-type-options {
         position: absolute;
-        width: 100%;
-        background-color: white;
         left: 0;
         top: 42px;
+        width: 100%;
         z-index: 10;
-        border-radius: 4px;
+        background: #fff;
         border: 1px solid #edeff1;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
 
         .post-type-cell {
           margin: 0;
-          padding: 10px 12px;
+          padding: 10px 14px;
           font-size: 14px;
           list-style: none;
-          border-bottom: 1px solid #edeff1;
           color: #1c1c1c;
           cursor: pointer;
 
-          &:last-child { border-bottom: none; }
           &:hover { background: #f6f7f8; }
         }
       }
@@ -368,319 +424,216 @@ export default {
         border-left: 5px solid transparent;
         position: absolute;
         top: 50%;
-        right: 10px;
+        right: 13px;
         transform: translateY(-50%);
-        cursor: pointer;
+        pointer-events: none;
       }
     }
+  }
 
-    .post-content {
-      background-color: #ffffff;
-      margin: 10px 0;
-      padding-bottom: 15px;
-      border-radius: 5px;
+  .title-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: 48px;
+    margin-top: 22px;
+    padding: 0;
+    border: none;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 48px;
+    color: #1c1c1c;
 
-      .cat {
-        display: flex;
+    &::placeholder {
+      color: #c7c7c7;
+      font-weight: 500;
+    }
+  }
+
+  .editor {
+    margin-top: 8px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+
+    .post-content-t {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 360px;
+      padding: 0;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.9;
+      color: #333;
+
+      &::placeholder { color: #c7c7c7; }
+    }
+
+    .media-caption {
+      min-height: 160px;
+      margin-top: 16px;
+    }
+
+    .media-upload-area,
+    .video-upload-area {
+      width: 100%;
+      min-height: 280px;
+      box-sizing: border-box;
+      border: 2px dashed #e3e6e8;
+      border-radius: 12px;
+      background: #fafbfc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s;
+
+      &:hover {
+        border-color: #0079d3;
+        background: #f7fbff;
+      }
+
+      .upload-placeholder {
+        text-align: center;
+        color: #aaa;
+
+        p { margin: 12px 0 4px; font-size: 15px; }
+        span { font-size: 12px; }
+      }
+
+      .media-preview-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 12px;
         width: 100%;
-        height: 53px;
+        box-sizing: border-box;
 
-        .cat-item {
-          flex: 1;
-          height: 40px;
-          line-height: 40px;
-          text-align: center;
-          list-style: none;
-          border-bottom: 1px solid #edeff1;
-          border-right: 1px solid #edeff1;
-          color: #878a8c;
-          cursor: pointer;
-          transition: color 0.2s;
-
-          &:last-child {
-            border-right: none;
-          }
-          .iconfont {
-            margin-right: 4px;
-          }
-          .icon-video-img {
-            width: 1.25em;
-            height: 1.25em;
-            vertical-align: -0.15em;
-            margin-right: 4px;
-          }
-        }
-
-        .active {
-          color: #0079d3;
-          font-weight: bolder;
-        }
-      }
-
-      .post-sub-container {
-        padding: 16px;
-
-        .post-sub-header {
+        .media-preview-item {
           position: relative;
+          aspect-ratio: 1;
+          border-radius: 8px;
+          overflow: hidden;
 
-          .post-title {
-            resize: none;
-            box-sizing: border-box;
-            overflow: hidden;
-            display: block;
+          img {
             width: 100%;
-            height: 40px;
-            padding: 0 0 0 10px;
-            outline: none;
-            border: 1px solid #edeff1;
-            border-radius: 4px;
-            color: #1c1c1c;
-            font-size: 14px;
-            font-weight: 400;
-            line-height: 40px;
-            transition: border-color 0.2s;
-
-            &:focus { border-color: #0079d3; }
+            height: 100%;
+            object-fit: cover;
           }
 
-          .textarea-num {
-            font-size: 10px;
-            font-weight: 700;
-            color: #878a8c;
-            pointer-events: none;
+          .remove-btn {
             position: absolute;
-            bottom: 12px;
-            right: 12px;
-          }
-        }
-
-        // 纯文字
-        .post-text-con {
-          width: 100%;
-          margin-top: 20px;
-
-          .post-content-t {
-            box-sizing: border-box;
-            display: block;
-            width: 100%;
-            min-height: 500px;
-            padding: 16px;
-            outline: none;
-            border: 1px solid #edeff1;
-            border-radius: 4px;
-            color: #1c1c1c;
-            font-size: 15px;
-            font-weight: 400;
-            line-height: 1.8;
-            resize: none;
-            white-space: pre-wrap;
-            word-break: break-word;
-            transition: border-color 0.2s;
-
-            &:focus { border-color: #0079d3; }
-          }
-
-          .content-count {
-            text-align: right;
-            font-size: 12px;
-            color: #878a8c;
-            margin-top: 6px;
-          }
-        }
-
-        // 图文
-        .post-media-con {
-          width: 100%;
-          margin-top: 20px;
-
-          .media-upload-area {
-            width: 100%;
-            min-height: 300px;
-            border: 2px dashed #edeff1;
-            border-radius: 8px;
+            top: 6px;
+            right: 6px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 11px;
             cursor: pointer;
-            transition: border-color 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
-
-            &:hover { border-color: #0079d3; }
-
-            .upload-placeholder {
-              text-align: center;
-              color: #aaa;
-              p { margin: 12px 0 4px; font-size: 15px; }
-              span { font-size: 12px; }
-            }
-
-            .media-preview-list {
-              display: grid;
-              grid-template-columns: repeat(3, 1fr);
-              gap: 8px;
-              padding: 12px;
-              width: 100%;
-
-              .media-preview-item {
-                position: relative;
-                aspect-ratio: 1;
-                border-radius: 6px;
-                overflow: hidden;
-
-                img {
-                  width: 100%;
-                  height: 100%;
-                  object-fit: cover;
-                }
-
-                .remove-btn {
-                  position: absolute;
-                  top: 4px;
-                  right: 4px;
-                  width: 20px;
-                  height: 20px;
-                  border-radius: 50%;
-                  background: rgba(0,0,0,0.5);
-                  color: #fff;
-                  border: none;
-                  cursor: pointer;
-                  font-size: 11px;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                }
-              }
-
-              .add-more {
-                aspect-ratio: 1;
-                border: 2px dashed #edeff1;
-                border-radius: 6px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 28px;
-                color: #ccc;
-                cursor: pointer;
-
-                &:hover { border-color: #0079d3; color: #0079d3; }
-              }
-            }
-          }
-
-          .media-caption {
-            margin-top: 12px;
-            box-sizing: border-box;
-            display: block;
-            width: 100%;
-            min-height: 240px;
-            padding: 12px;
-            border: 1px solid #edeff1;
-            border-radius: 4px;
-            outline: none;
-            font-size: 14px;
-            resize: none;
-            transition: border-color 0.2s;
-
-            &:focus { border-color: #0079d3; }
-          }
-
-          .content-count {
-            text-align: right;
-            font-size: 12px;
-            color: #878a8c;
-            margin-top: 6px;
           }
         }
 
-        // 视频
-        .post-video-con {
-          width: 100%;
-          margin-top: 20px;
+        .add-more {
+          aspect-ratio: 1;
+          border: 2px dashed #e3e6e8;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 28px;
+          color: #ccc;
+          cursor: pointer;
 
-          .video-upload-area {
-            width: 100%;
-            min-height: 300px;
-            border: 2px dashed #edeff1;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: border-color 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            &:hover { border-color: #0079d3; }
-
-            .upload-placeholder {
-              text-align: center;
-              color: #aaa;
-              p { margin: 12px 0 4px; font-size: 15px; }
-              span { font-size: 12px; }
-            }
-
-            .video-preview {
-              position: relative;
-              width: 100%;
-              padding: 12px;
-
-              video {
-                width: 100%;
-                border-radius: 6px;
-                max-height: 400px;
-              }
-
-              .remove-btn {
-                position: absolute;
-                top: 16px;
-                right: 16px;
-                width: 28px;
-                height: 28px;
-                border-radius: 50%;
-                background: rgba(0,0,0,0.5);
-                color: #fff;
-                border: none;
-                cursor: pointer;
-                font-size: 13px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              }
-            }
+          &:hover {
+            border-color: #0079d3;
+            color: #0079d3;
           }
         }
       }
 
-      .post-footer {
-        display: flex;
-        margin: 0 16px;
-        justify-content: flex-end;
+      .video-preview {
+        position: relative;
+        width: 100%;
+        padding: 12px;
+        box-sizing: border-box;
 
-        .btns {
-          .btn {
-            border: 1px solid transparent;
-            border-radius: 4px;
-            box-sizing: border-box;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            line-height: 24px;
-            text-transform: uppercase;
-            padding: 3px 16px;
-            background: #0079d3;
-            color: #ffffff;
-            margin-left: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
+        video {
+          width: 100%;
+          max-height: 400px;
+          border-radius: 8px;
+        }
 
-            &:hover { background: #005bb5; }
-          }
+        .remove-btn {
+          position: absolute;
+          top: 20px;
+          right: 20px;
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          border: none;
+          background: rgba(0, 0, 0, 0.5);
+          color: #fff;
+          font-size: 13px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+  }
 
-          .cancel-btn {
-            background: #ffffff;
-            color: #878a8c;
-            border: 1px solid #edeff1;
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #f0f0f0;
 
-            &:hover { background: #f6f7f8; }
-          }
+    .count {
+      font-size: 13px;
+      color: #b0b3b5;
+    }
+
+    .btns {
+      display: flex;
+      gap: 12px;
+
+      .btn {
+        padding: 10px 30px;
+        border: none;
+        border-radius: 22px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &.ghost {
+          background: #f6f7f8;
+          color: #555;
+
+          &:hover { background: #ececec; }
+        }
+
+        &.primary {
+          background: #0079d3;
+          color: #fff;
+
+          &:hover { background: #005fa3; }
         }
       }
     }

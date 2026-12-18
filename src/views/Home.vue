@@ -21,7 +21,9 @@
         </div>
       </div>
 
-      <div v-if="loading" class="load-tip">加载中...</div>
+      <div class="load-zone">
+        <span v-if="loading" class="spinner"></span>
+      </div>
       <div v-if="!hasMore && postList.length > 0" class="load-tip">没有更多了</div>
     </div>
   </div>
@@ -72,6 +74,7 @@ const goDetail = async (id) => {
 const getPostList = async (loadMore = false) => {
   if (loading.value || !hasMore.value) return
   loading.value = true
+  const startedAt = Date.now()
   try {
     // 用户区 = Wilson 置信区间排序的推荐流，cursor 游标翻页
     const res = await axios.get('/feed', {
@@ -84,6 +87,9 @@ const getPostList = async (loadMore = false) => {
     if (res.code === 1000) {
       const list = res.data?.list || []
       if (loadMore) {
+        // 让加载态至少停留 450ms，形成缓冲感
+        const wait = 450 - (Date.now() - startedAt)
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait))
         postList.value.push(...list)
       } else {
         postList.value = list
@@ -185,8 +191,8 @@ const handleScroll = () => {
   const clientHeight = window.innerHeight
   const scrollHeight = document.documentElement.scrollHeight
 
-  // 距离底部 300px 时触发加载
-  if (scrollTop + clientHeight >= scrollHeight - 300) {
+  // 贴近底部时才触发，滚动观感更像"滑出来"
+  if (scrollTop + clientHeight >= scrollHeight - 120) {
     getPostList(true)
   }
 }
@@ -228,6 +234,21 @@ const closeModal = () => {
 
 
 <style scoped lang="less">
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .content {
   max-width: 100%;
   box-sizing: border-box;
@@ -336,6 +357,26 @@ const closeModal = () => {
       color: #999;
       font-size: 13px;
       padding: 16px 0;
+    }
+
+    .load-zone {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .spinner {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 3px solid #e3e6e8;
+        border-top-color: #0079d3;
+        animation: spin 0.8s linear infinite;
+      }
+    }
+
+    .c-l-col :deep(.post-card) {
+      animation: card-in 0.35s ease both;
     }
   }
 

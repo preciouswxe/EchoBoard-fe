@@ -1,21 +1,9 @@
 <template>
   <header class="header">
       <span class="logo" @click="goIndex">&nbsp;</span>
-    <div class="search-wrap">
+    <div class="search-wrap" v-if="showSearch">
       <input type="text" class="s-input" v-model="keyword" @keyup.enter="handleSearch" placeholder="探索更多内容" />
       <label class="s-logo" @click="handleSearch"></label>
-    </div>
-    <div class="btns">
-      <div v-show="!isLogin">
-        <a class="login-btn" @click="goLogin" :class="{ active: $route.name === 'Login' }">登录</a>
-        <a class="login-btn" @click="goSignUp" :class="{ active: $route.name === 'SignUp' }">注册</a>
-      </div>
-      <div class="user-box" v-show="isLogin">
-        <span class="user">{{ currUsername }}</span>
-        <div class="dropdown-content">
-          <a @click="goLogout">退出登录</a>
-        </div>
-      </div>
     </div>
   </header>
 </template>
@@ -35,12 +23,8 @@ export default {
     this.$store.commit("init");
   },
   computed: {
-    isLogin() {
-      return this.$store.getters.isLogin;
-    },
-    currUsername(){
-      console.log(this.$store.getters.username);
-      return this.$store.getters.username;
+    showSearch() {
+      return !["Login", "SignUp"].includes(this.$route.name);
     }
   },
   watch: {
@@ -53,23 +37,6 @@ export default {
   methods: {
     goIndex(){
       this.$router.push({ name: "Home" });
-    },
-    goLogin() {
-      this.$router.push({ name: "Login" });
-    },
-    goSignUp() {
-      this.$router.push({ name: "SignUp" });
-    },
-    async goLogout(){
-      try {
-        // 通知后端撤销 Redis 中的登录令牌（尽力而为，失败也照常本地登出）
-        await this.$axios.post("/logout");
-      } catch (e) {
-        // 令牌撤销失败/已失效，忽略
-      }
-      this.$store.commit("logout");
-      ElMessage.info("退出登录。")
-      this.$router.push({ name: "Login" });
     },
     async handleSearch() {
       // 搜索方法

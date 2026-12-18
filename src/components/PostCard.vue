@@ -42,7 +42,11 @@
       </div>
 
       <div class="action-bar">
-        <span class="author">{{ formatDate(post.create_time) }} <span class="author-name">{{ post.author_name }}</span></span>
+        <span class="author">
+          <img class="author-avatar" :src="post.author_avatar || defaultAvatar" alt="" @click.stop="goAuthor" />
+          <span class="author-name" @click.stop="goAuthor">{{ post.author_name }}</span>
+          <span class="author-date">{{ formatDate(post.create_time) }}</span>
+        </span>
         <div class="action-right">
           <span class="action-item" @click.stop="handleLike">
             <img :src="post.is_liked ? heartFilled : heartEmpty" class="icon" alt="" />
@@ -65,7 +69,9 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { ChatDotRound, Star } from '@element-plus/icons-vue'
+import defaultAvatar from '@/assets/images/user.png'
 import heartEmpty from '@/assets/icons/heart.svg'
 import heartFilled from '@/assets/icons/heart-red.svg'
 import collectEmpty from '@/assets/icons/collect.svg'
@@ -80,6 +86,12 @@ const props = defineProps({
 })
 
 const mediaList = computed(() => parseMedia(props.post.media))
+
+const router = useRouter()
+const goAuthor = () => {
+  if (!props.post.author_id) return
+  router.push({ name: 'Profile', params: { id: props.post.author_id } })
+}
 
 /*
   vote 逻辑已停用
@@ -197,11 +209,30 @@ const formatDate = (dateStr) => {
       color: #888;
 
       .author {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         font-size: 13px;
         color: #aaa;
+
+        .author-avatar {
+          width: 26px;
+          height: 26px;
+          border-radius: 50%;
+          object-fit: cover;
+          background: #f6f7f8;
+          cursor: pointer;
+        }
+
         .author-name {
-          font-size: 15px;
-          margin-left: 5px;
+          font-size: 14px;
+          color: #555;
+          cursor: pointer;
+          transition: color 0.2s;
+
+          &:hover {
+            color: #0079d3;
+          }
         }
       }
 

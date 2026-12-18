@@ -2,9 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Home from '../views/Home.vue'
 import Content from '../views/Content.vue'
 import Publish from '../views/Publish.vue'
-import Login from '../views/Login.vue'
-import SignUp from '../views/SignUp.vue'
+import Auth from '../views/Auth.vue'
 import Search from '../views/Search.vue'
+import Profile from '../views/Profile.vue'
 
 const routes = [
   {
@@ -26,17 +26,23 @@ const routes = [
   {
     path: '/login',
     name: 'Login',
-    component: Login
+    component: Auth
   },
   {
     path: '/signup',
     name: 'SignUp',
-    component: SignUp
+    component: Auth
   },
   {
     path: '/search',
     name: 'Search',
     component: Search
+  },
+  {
+    path: '/user/:id',
+    name: 'Profile',
+    component: Profile,
+    meta: { requireAuth: true }
   }
 ]
 

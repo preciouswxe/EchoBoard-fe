@@ -29,9 +29,9 @@
       <!-- 右边：作者 + 文字内容 + 评论 -->
       <div class="modal-right">
         <div class="modal-author">
-          <div class="author-avatar">{{ (post.author_name || '?').charAt(0).toUpperCase() }}</div>
+          <img class="author-avatar" :src="post.author_avatar || defaultAvatar" alt="" @click.stop="goAuthor" />
           <div class="author-info">
-            <span class="author-name">{{ post.author_name }}</span>
+            <span class="author-name" @click.stop="goAuthor">{{ post.author_name }}</span>
             <span class="author-time">{{ formatTime(post.create_time) }}</span>
           </div>
         </div>
@@ -96,9 +96,11 @@ import heartFilled from '@/assets/icons/heart-red.svg'
 import collectFilled from "@/assets/icons/collectFilled.svg"
 import collectEmpty from "@/assets/icons/collect.svg"
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import axios from '@/service/api'
 import { ElMessage } from 'element-plus'
 import { parseMedia } from '@/utils/media'
+import defaultAvatar from '@/assets/images/user.png'
 
 const props = defineProps({
   post: {
@@ -106,6 +108,12 @@ const props = defineProps({
     required: true
   }
 })
+
+const router = useRouter()
+const goAuthor = () => {
+  if (!props.post.author_id) return
+  router.push({ name: 'Profile', params: { id: props.post.author_id } })
+}
 
 const mediaList = computed(() => parseMedia(props.post.media))
 const mediaIndex = ref(0)
@@ -227,15 +235,10 @@ onMounted(() => {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #74bffc, #1e88e5);
-    color: #fff;
-    font-size: 16px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    object-fit: cover;
+    background: #f6f7f8;
     flex-shrink: 0;
-    text-transform: uppercase;
+    cursor: pointer;
   }
 
   .author-info {
@@ -247,6 +250,11 @@ onMounted(() => {
       font-size: 15px;
       font-weight: 600;
       color: #333;
+      cursor: pointer;
+
+      &:hover {
+        color: #0079d3;
+      }
     }
 
     .author-time {
