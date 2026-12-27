@@ -7,7 +7,15 @@
 实现高性能读写与全文搜索、相关推荐能力。
 本项目旨在降低学习技术的知识获取门槛，让学技术变得"上瘾"。
 
-<video src="https://github.com/user-attachments/assets/4a01883d-acc7-4bec-84b3-cb27b6c18cb1" controls></video>
+## 项目截图
+
+| 首页推荐 | 搜索结果 |
+| :---: | :---: |
+| ![社区首页推荐流](static/markdown_photo/home.png) | ![帖子搜索结果](static/markdown_photo/search.png) |
+| **Echo 提问** | **Echo 回答** |
+| ![Echo 初始页面](static/markdown_photo/echo_init.png) | ![Echo 搜帖与回答](static/markdown_photo/echo_answer.png) |
+| **发布帖子** | **个人中心** |
+| ![发布帖子页面](static/markdown_photo/publish.png) | ![个人中心页面](static/markdown_photo/personal-center.png) |
 
 ## 技术栈
 
