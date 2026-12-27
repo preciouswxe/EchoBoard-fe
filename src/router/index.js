@@ -8,6 +8,12 @@ import Profile from '../views/Profile.vue'
 
 const routes = [
   {
+    path: '/echo',
+    name: 'Echo',
+    component: () => import('../views/Echo.vue'),
+    meta: { requireAuth: true }
+  },
+  {
     path: '/',
     name: 'Home',
     component: Home

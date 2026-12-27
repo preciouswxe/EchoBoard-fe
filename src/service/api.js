@@ -119,7 +119,7 @@ axios.interceptors.response.use(
     return Promise.reject(res);
   },
   (error) => {
-    console.error("网络异常:", error);
+    if (axios.isCancel(error)) return Promise.reject(error);
     ElMessage.error("网络异常，请稍后重试！");
     return Promise.reject(error);
   }

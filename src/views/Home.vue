@@ -1,12 +1,6 @@
 <template>
   <div class="content">
     <div class="left">
-      <div class="c-l-header">
-        <div class="user btn-iconfont active">
-          <i class="iconfont icon-polygonred"></i>用户区
-        </div>
-      </div>
-
       <div class="c-l-list">
         <!-- 按索引轮询分到 4 列：前 4 篇排在第一行，符合阅读顺序，且图片加载不重排 -->
         <div v-for="(col, ci) in columns" :key="ci" class="c-l-col">
@@ -269,73 +263,6 @@ const closeModal = () => {
       color: #1a1a1b;
       text-transform: unset;
       padding-bottom: 10px;
-    }
-
-    .c-l-header {
-      align-items: center;
-      background-color: #ffffff;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      box-sizing: border-box;
-      display: flex;
-      flex-flow: row nowrap;
-      height: 56px;
-      justify-content: flex-start;
-      margin-bottom: 16px;
-      padding: 0 12px;
-
-      .iconfont {
-        margin-right: 4px;
-      }
-      .btn-iconfont {
-        display: flex;
-      }
-      .active {
-        background: #f6f7f8;
-        color: #0079d3;
-        fill: #0079d3;
-        border-radius: 20px;
-        height: 32px;
-        line-height: 32px;
-        margin-right: 8px;
-        padding: 0 10px;
-      }
-      .new {
-        font-size: 14px;
-        margin-right: 18px;
-      }
-      .top {
-        font-size: 14px;
-      }
-      .btn-publish {
-        width: 64px;
-        height: 32px;
-        line-height: 32px;
-        background-color: #54b351;
-        color: #ffffff;
-        border: 1px solid transparent;
-        border-radius: 4px;
-        box-sizing: border-box;
-        text-align: center;
-        margin-left: auto;
-        cursor: pointer;
-      }
-      .sort {
-        margin-left: 300px;
-        display: flex;
-        color: #0079d3;
-        align-items: center;
-        .sort-triangle {
-          width: 0;
-          height: 0;
-          border-top: 5px solid #0079d3;
-          border-right: 5px solid transparent;
-          border-bottom: 5px solid transparent;
-          border-left: 5px solid transparent;
-          margin-top: 5px;
-          margin-left: 10px;
-        }
-      }
     }
 
     .c-l-list {

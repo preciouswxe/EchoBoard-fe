@@ -4,6 +4,12 @@
       <img :src="home" class="icon"  alt=""/>
       首页
     </a>
+    <router-link to="/echo" active-class="active" style="text-decoration: none">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
+      </svg>
+      Echo
+    </router-link>
     <a :class="{ active: $route.name === 'Publish' }" @click="navigateTo('Publish')">
       <img :src="publish" class="icon"  alt=""/>
       发布
